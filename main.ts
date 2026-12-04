@@ -143,11 +143,6 @@ function LP(fixed, clue, target) {
   }
   return out;
 }
-function CF(g0, W, H, x) {
-  const a = new Int8Array(H);
-  for (let y = 0; y < H; y++) a[y] = g0[y * W + x];
-  return a;
-}
 function dc(p, seed, iters) {
   const { W, H } = p;
   const g0 = new Int8Array(W * H);
@@ -167,7 +162,9 @@ function dc(p, seed, iters) {
     }
     for (let xx = 0; xx < W; xx++) {
       for (let y = 0; y < H; y++) cv[y] = x[y * W + xx];
-      const m = LP(CF(g0, W, H, xx), p.cols[xx], cv);
+      const col = new Int8Array(H);
+      for (let y = 0; y < H; y++) col[y] = g0[y * W + xx];
+      const m = LP(col, p.cols[xx], cv);
       for (let y = 0; y < H; y++) Cc[y * W + xx] = m[y];
     }
     let diff = 0;
@@ -207,11 +204,6 @@ function SP(p) {
     return g;
   }
   const { x, g0 } = dc(p, 42, 50);
-  const BE = () => {
-    const g = g0.slice();
-    for (let i = 0; i < N; i++) if (!g[i]) g[i] = x[i] > 0.5 ? 1 : 2;
-    return g;
-  };
   let nodes = 0;
   const NODE_BUDGET = 50;
   const rec = (g) => {
@@ -238,7 +230,10 @@ function SP(p) {
     return rec(h2);
   };
   const sol = rec(g0);
-  return sol || BE();
+  if (sol) return sol;
+  const g = g0.slice();
+  for (let i = 0; i < N; i++) if (!g[i]) g[i] = x[i] > 0.5 ? 1 : 2;
+  return g;
 }
 for (const id of readdirSync(I).sort()) {
   const lines = readFileSync(join(I, id, 'puzzle.txt'), 'utf8').trim().split('\n');
