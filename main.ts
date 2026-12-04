@@ -205,7 +205,7 @@ function SP(p) {
   }
   const { x, g0 } = dc(p, 42, 50);
   let nodes = 0;
-  const NODE_BUDGET = 50;
+  const NODE_BUDGET = 100;
   const rec = (g) => {
     if (++nodes > NODE_BUDGET) return null;
     const h = g.slice();
@@ -216,17 +216,17 @@ function SP(p) {
       if (PG(p, h) === 'contradiction') return null;
       if (s === 0) break;
     }
-    let unknown = -1, bestConf = -1;
+    let u = -1, bc = -1;
     for (let i = 0; i < N; i++) if (!h[i]) {
       const c = Math.abs(x[i] - 0.5);
-      if (c > bestConf) { bestConf = c; unknown = i; }
+      if (c > bc) { bc = c; u = i; }
     }
-    if (unknown < 0) return h;
-    const v = x[unknown] >= 0.5 ? 1 : 2;
-    const h1 = h.slice(); h1[unknown] = v;
+    if (u < 0) return h;
+    const v = x[u] >= 0.5 ? 1 : 2;
+    const h1 = h.slice(); h1[u] = v;
     const a = rec(h1);
     if (a) return a;
-    const h2 = h.slice(); h2[unknown] = v === 1 ? 2 : 1;
+    const h2 = h.slice(); h2[u] = v === 1 ? 2 : 1;
     return rec(h2);
   };
   const sol = rec(g0);
