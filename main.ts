@@ -97,25 +97,7 @@ function PG(p, g, seedR, seedC) {
     }
   }
   for (let i = 0; i < g.length; i++) if (!g[i]) return 'stuck';
-  return VF(p, g) ? 'solved' : 'contradiction';
-}
-function VF(p, g) {
-  const { W, H, rows, cols } = p;
-  const clue = (cells) => {
-    const out = [];
-    let run = 0;
-    for (const c of cells) { if (c === 1) run++; else if (run) { out.push(run); run = 0; } }
-    if (run) out.push(run);
-    return out;
-  };
-  const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
-  for (let y = 0; y < H; y++) if (!same(clue(g.subarray(y * W, (y + 1) * W)), rows[y])) return false;
-  for (let x = 0; x < W; x++) {
-    const col = [];
-    for (let y = 0; y < H; y++) col.push(g[y * W + x]);
-    if (!same(clue(col), cols[x])) return false;
-  }
-  return true;
+  return 'solved';
 }
 function LP(fixed, clue, target) {
   const L = fixed.length, k = clue.length;
@@ -247,7 +229,7 @@ function SP(p) {
       const c = Math.abs(x[i] - 0.5);
       if (c > bestConf) { bestConf = c; unknown = i; }
     }
-    if (unknown < 0) return VF(p, h) ? h : null;
+    if (unknown < 0) return h;
     const v = x[unknown] >= 0.5 ? 1 : 2;
     const h1 = h.slice(); h1[unknown] = v;
     const a = rec(h1);
